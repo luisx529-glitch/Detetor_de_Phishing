@@ -5,14 +5,14 @@ GET  /api/analises/          histórico do utilizador      (RF11)  ?nivel=ALTO&q
 GET  /api/analises/<id>/     detalhe de uma análise       (RF11)
 GET  /api/estatisticas/      números do dashboard         (RF12)
 """
+
 from django.db.models import Count, Q
 from rest_framework import generics, permissions, status
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from .models import Analise, NivelRisco, ResultadoIndicador
-from .serializers import (AnaliseDetalheSerializer, AnaliseResumoSerializer,
-                          PedidoAnaliseSerializer)
+from .serializers import AnaliseDetalheSerializer, AnaliseResumoSerializer, PedidoAnaliseSerializer
 from .servicos.analisador import executar_analise
 from .servicos.validador import URLInvalido
 
@@ -20,9 +20,7 @@ CHAVE_SESSAO = "analises_anonimas"
 
 
 def _consultas_detalhe():
-    return Analise.objects.prefetch_related(
-        "resultados__indicador", "redirecionamentos", "consultas__fonte"
-    )
+    return Analise.objects.prefetch_related("resultados__indicador", "redirecionamentos", "consultas__fonte")
 
 
 class AnaliseListaCriar(generics.ListCreateAPIView):
@@ -94,18 +92,18 @@ class Estatisticas(APIView):
             .annotate(total=Count("id"))
             .order_by("-total")[:6]
         )
-        dominios = (
-            analises.values("dominio").annotate(total=Count("id")).order_by("-total")[:5]
-        )
+        dominios = analises.values("dominio").annotate(total=Count("id")).order_by("-total")[:5]
         ultimas = AnaliseResumoSerializer(analises[:5], many=True).data
 
-        return Response({
-            "total": analises.count(),
-            "por_nivel": por_nivel,
-            "indicadores_mais_detetados": [
-                {"codigo": i["indicador__codigo"], "nome": i["indicador__nome"], "total": i["total"]}
-                for i in indicadores
-            ],
-            "dominios_mais_analisados": list(dominios),
-            "ultimas_analises": ultimas,
-        })
+        return Response(
+            {
+                "total": analises.count(),
+                "por_nivel": por_nivel,
+                "indicadores_mais_detetados": [
+                    {"codigo": i["indicador__codigo"], "nome": i["indicador__nome"], "total": i["total"]}
+                    for i in indicadores
+                ],
+                "dominios_mais_analisados": list(dominios),
+                "ultimas_analises": ultimas,
+            }
+        )

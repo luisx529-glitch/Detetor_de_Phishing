@@ -3,6 +3,7 @@ Configuração do projeto Detetor de Phishing.
 As chaves secretas e as chaves das APIs externas são lidas do ficheiro .env
 (ver .env.example). O ficheiro .env NÃO deve ir para o repositório.
 """
+
 import os
 from pathlib import Path
 

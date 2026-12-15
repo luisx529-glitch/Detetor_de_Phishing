@@ -6,6 +6,7 @@ Regra:
   * Baixo 0–29, Médio 30–59, Alto 60–100;
   * se uma fonte de reputação confirmar o URL como malicioso, o nível é sempre Alto.
 """
+
 from dataclasses import dataclass
 
 from .deteccao import Detecao

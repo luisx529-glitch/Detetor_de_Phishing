@@ -5,6 +5,7 @@ a página). Por segurança, nunca faz pedidos a endereços internos (127.0.0.1,
 192.168.x.x, etc.), para que a plataforma não possa ser usada para atacar a rede
 onde está instalada (SSRF).
 """
+
 import ipaddress
 import socket
 from dataclasses import dataclass, field
@@ -93,13 +94,15 @@ def verificar_redirecionamentos(url: str) -> ResultadoRedirecionamentos:
             break
 
         destino = urljoin(atual, destino)
-        resultado.saltos.append(Salto(
-            ordem=ordem,
-            url_origem=atual,
-            url_destino=destino,
-            codigo_http=resposta.status_code,
-            mudou_dominio=_dominio(atual) != _dominio(destino),
-        ))
+        resultado.saltos.append(
+            Salto(
+                ordem=ordem,
+                url_origem=atual,
+                url_destino=destino,
+                codigo_http=resposta.status_code,
+                mudou_dominio=_dominio(atual) != _dominio(destino),
+            )
+        )
         atual = destino
 
     if resultado.url_final is None and resultado.saltos:
@@ -107,14 +110,20 @@ def verificar_redirecionamentos(url: str) -> ResultadoRedirecionamentos:
 
     outros = sorted({_dominio(s.url_destino) for s in resultado.saltos if s.mudou_dominio})
     if outros:
-        resultado.detecoes.append(Detecao(
-            "REDIRECIONA_OUTRO_DOMINIO", ", ".join(outros)[:255],
-            f"O link leva a outro endereço ({', '.join(outros)}) diferente do que aparece na mensagem.",
-        ))
+        resultado.detecoes.append(
+            Detecao(
+                "REDIRECIONA_OUTRO_DOMINIO",
+                ", ".join(outros)[:255],
+                f"O link leva a outro endereço ({', '.join(outros)}) diferente do que aparece na mensagem.",
+            )
+        )
     if len(resultado.saltos) >= 3:
-        resultado.detecoes.append(Detecao(
-            "MUITOS_REDIRECIONAMENTOS", str(len(resultado.saltos)),
-            f"O link passa por {len(resultado.saltos)} redirecionamentos até chegar ao destino, "
-            "uma técnica usada para escapar a filtros de segurança.",
-        ))
+        resultado.detecoes.append(
+            Detecao(
+                "MUITOS_REDIRECIONAMENTOS",
+                str(len(resultado.saltos)),
+                f"O link passa por {len(resultado.saltos)} redirecionamentos até chegar ao destino, "
+                "uma técnica usada para escapar a filtros de segurança.",
+            )
+        )
     return resultado

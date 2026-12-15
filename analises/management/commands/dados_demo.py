@@ -1,4 +1,5 @@
 """python manage.py dados_demo  — cria um utilizador de demonstração com análises reais."""
+
 from django.contrib.auth.models import User
 from django.core.management.base import BaseCommand
 

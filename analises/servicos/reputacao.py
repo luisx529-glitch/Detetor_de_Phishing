@@ -7,6 +7,7 @@ Cada fonte devolve um estado:
   ERRO       -> a consulta falhou (rede, limite de pedidos, ...)
 Nunca se apresenta como confirmada uma informação que não existe.
 """
+
 import base64
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
@@ -39,8 +40,7 @@ def _google_safe_browsing(url: str) -> RespostaReputacao:
     corpo = {
         "client": {"clientId": "detetor-phishing-estgl", "clientVersion": "1.0"},
         "threatInfo": {
-            "threatTypes": ["MALWARE", "SOCIAL_ENGINEERING", "UNWANTED_SOFTWARE",
-                            "POTENTIALLY_HARMFUL_APPLICATION"],
+            "threatTypes": ["MALWARE", "SOCIAL_ENGINEERING", "UNWANTED_SOFTWARE", "POTENTIALLY_HARMFUL_APPLICATION"],
             "platformTypes": ["ANY_PLATFORM"],
             "threatEntryTypes": ["URL"],
             "threatEntries": [{"url": url}],
@@ -59,8 +59,7 @@ def _virustotal(url: str) -> RespostaReputacao:
     if not chave:
         return RespostaReputacao(VT, "SEM_INFO", "Chave de API não configurada.")
     identificador = base64.urlsafe_b64encode(url.encode()).decode().strip("=")
-    r = requests.get(URLS_API[VT] + identificador, headers={"x-apikey": chave},
-                     timeout=settings.ANALISE_TIMEOUT)
+    r = requests.get(URLS_API[VT] + identificador, headers={"x-apikey": chave}, timeout=settings.ANALISE_TIMEOUT)
     if r.status_code == 404:
         return RespostaReputacao(VT, "SEM_INFO", "Este URL nunca foi analisado pelo VirusTotal.")
     r.raise_for_status()
@@ -76,8 +75,9 @@ def _urlhaus(url: str) -> RespostaReputacao:
     chave = settings.URLHAUS_KEY
     if not chave:
         return RespostaReputacao(URLHAUS, "SEM_INFO", "Chave de API não configurada.")
-    r = requests.post(URLS_API[URLHAUS], data={"url": url}, headers={"Auth-Key": chave},
-                      timeout=settings.ANALISE_TIMEOUT)
+    r = requests.post(
+        URLS_API[URLHAUS], data={"url": url}, headers={"Auth-Key": chave}, timeout=settings.ANALISE_TIMEOUT
+    )
     r.raise_for_status()
     dados = r.json()
     if dados.get("query_status") == "ok":

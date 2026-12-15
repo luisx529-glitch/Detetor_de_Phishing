@@ -74,9 +74,7 @@ class ResultadoIndicador(models.Model):
 
     class Meta:
         ordering = ["-pontos"]
-        constraints = [
-            models.UniqueConstraint(fields=["analise", "indicador"], name="indicador_unico_por_analise")
-        ]
+        constraints = [models.UniqueConstraint(fields=["analise", "indicador"], name="indicador_unico_por_analise")]
 
 
 class Redirecionamento(models.Model):

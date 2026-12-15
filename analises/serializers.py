@@ -5,6 +5,7 @@ from .models import Analise, ConsultaReputacao, Redirecionamento, ResultadoIndic
 
 class PedidoAnaliseSerializer(serializers.Serializer):
     """Corpo do POST /api/analises/  ->  {"url": "..."}"""
+
     url = serializers.CharField(allow_blank=True, trim_whitespace=True, max_length=4096)
 
 
@@ -35,6 +36,7 @@ class ConsultaReputacaoSerializer(serializers.ModelSerializer):
 
 class AnaliseResumoSerializer(serializers.ModelSerializer):
     """Usado na listagem do histórico (RF11)."""
+
     nivel_texto = serializers.CharField(source="get_nivel_risco_display")
 
     class Meta:
@@ -44,6 +46,7 @@ class AnaliseResumoSerializer(serializers.ModelSerializer):
 
 class AnaliseDetalheSerializer(serializers.ModelSerializer):
     """Resultado completo de uma análise (RF3–RF10)."""
+
     nivel_texto = serializers.CharField(source="get_nivel_risco_display")
     motivos = ResultadoIndicadorSerializer(source="resultados", many=True)
     redirecionamentos = RedirecionamentoSerializer(many=True)
@@ -53,9 +56,23 @@ class AnaliseDetalheSerializer(serializers.ModelSerializer):
     class Meta:
         model = Analise
         fields = [
-            "id", "url_original", "url_final", "protocolo", "dominio", "subdominio", "caminho",
-            "usa_https", "usa_ip", "pontuacao", "nivel_risco", "nivel_texto", "data_analise",
-            "motivos", "redirecionamentos", "reputacao", "aviso_redirecionamentos",
+            "id",
+            "url_original",
+            "url_final",
+            "protocolo",
+            "dominio",
+            "subdominio",
+            "caminho",
+            "usa_https",
+            "usa_ip",
+            "pontuacao",
+            "nivel_risco",
+            "nivel_texto",
+            "data_analise",
+            "motivos",
+            "redirecionamentos",
+            "reputacao",
+            "aviso_redirecionamentos",
         ]
 
     def get_aviso_redirecionamentos(self, obj):

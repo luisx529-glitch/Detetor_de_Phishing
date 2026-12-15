@@ -2,20 +2,20 @@
 Os pedidos de rede (sites e APIs externas) são simulados, por isso os testes
 funcionam sem Internet e sem chaves de API.
 """
+
 from unittest.mock import MagicMock, patch
 
 from django.contrib.auth.models import User
 from django.test import TestCase, override_settings
 from rest_framework.test import APIClient
 
-from .models import Analise
+from .models import Analise, Indicador
 from .servicos.deteccao import Detecao
 from .servicos.estrutura import analisar_estrutura, dominio_registado
 from .servicos.motor_risco import classificar
 from .servicos.redirecionamentos import verificar_redirecionamentos
 from .servicos.reputacao import RespostaReputacao
 from .servicos.validador import URLInvalido, validar_url
-from .models import Indicador
 
 
 def codigos(url):
@@ -83,8 +83,10 @@ class MotorRiscoTestes(TestCase):
         self.assertEqual((r.pontuacao, r.nivel), (0, "BAIXO"))
 
     def test_soma_dos_pesos_e_niveis(self):
-        r = classificar([Detecao("SEM_HTTPS", "", ""), Detecao("PALAVRAS_SUSPEITAS", "", ""),
-                         Detecao("TLD_SUSPEITO", "", "")], self.ind)
+        r = classificar(
+            [Detecao("SEM_HTTPS", "", ""), Detecao("PALAVRAS_SUSPEITAS", "", ""), Detecao("TLD_SUSPEITO", "", "")],
+            self.ind,
+        )
         self.assertEqual(r.pontuacao, 15 + 10 + 8)
         self.assertEqual(r.nivel, "MEDIO")
 
@@ -218,15 +220,24 @@ class PaginasTestes(TestCase):
             self.assertRedirects(self.client.get(url), f"/entrar/?next={url}")
 
     def test_registo_e_login_com_email(self):
-        r = self.client.post("/registo/", {"username": "luis", "email": "luis@exemplo.pt",
-                                           "password1": "Seguranca2026", "password2": "Seguranca2026"})
+        r = self.client.post(
+            "/registo/",
+            {
+                "username": "luis",
+                "email": "luis@exemplo.pt",
+                "password1": "Seguranca2026",
+                "password2": "Seguranca2026",
+            },
+        )
         self.assertRedirects(r, "/")
         self.client.logout()
         r = self.client.post("/entrar/", {"username": "luis@exemplo.pt", "password": "Seguranca2026"})
         self.assertRedirects(r, "/")
 
     def test_registo_rejeita_email_invalido(self):
-        r = self.client.post("/registo/", {"username": "rodrigo", "email": "rodrigo@",
-                                           "password1": "Seguranca2026", "password2": "Seguranca2026"})
+        r = self.client.post(
+            "/registo/",
+            {"username": "rodrigo", "email": "rodrigo@", "password1": "Seguranca2026", "password2": "Seguranca2026"},
+        )
         self.assertEqual(r.status_code, 200)
         self.assertFalse(User.objects.filter(username="rodrigo").exists())

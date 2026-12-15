@@ -1,4 +1,5 @@
 """Views que devolvem as páginas HTML. Os dados são pedidos à API pelo JavaScript."""
+
 from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required

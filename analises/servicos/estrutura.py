@@ -1,41 +1,123 @@
 """RF3, RF4, RF5 e RF6 — análise da estrutura, HTTPS, domínio/IP e padrões suspeitos."""
+
 import ipaddress
 import re
 from dataclasses import dataclass, field
-from urllib.parse import urlsplit, unquote
+from urllib.parse import unquote, urlsplit
 
 from .deteccao import Detecao
 
 # Sufixos de 2 níveis mais comuns (para separar "exemplo.com.pt" corretamente).
 SUFIXOS_DUPLOS = {
-    "com.pt", "org.pt", "gov.pt", "edu.pt", "net.pt", "int.pt", "publ.pt", "nome.pt",
-    "co.uk", "org.uk", "gov.uk", "ac.uk", "com.br", "net.br", "org.br", "gov.br",
-    "com.es", "org.es", "co.ao", "com.ao", "co.mz", "com.mz", "com.au", "co.jp",
+    "com.pt",
+    "org.pt",
+    "gov.pt",
+    "edu.pt",
+    "net.pt",
+    "int.pt",
+    "publ.pt",
+    "nome.pt",
+    "co.uk",
+    "org.uk",
+    "gov.uk",
+    "ac.uk",
+    "com.br",
+    "net.br",
+    "org.br",
+    "gov.br",
+    "com.es",
+    "org.es",
+    "co.ao",
+    "com.ao",
+    "co.mz",
+    "com.mz",
+    "com.au",
+    "co.jp",
 }
 
 # TLDs baratos/gratuitos muito usados em campanhas de phishing.
 TLDS_SUSPEITOS = {
-    "xyz", "top", "online", "site", "click", "help", "buzz", "live", "icu", "monster",
-    "tk", "ml", "ga", "cf", "gq", "zip", "mov", "rest", "cfd", "sbs", "quest", "support",
+    "xyz",
+    "top",
+    "online",
+    "site",
+    "click",
+    "help",
+    "buzz",
+    "live",
+    "icu",
+    "monster",
+    "tk",
+    "ml",
+    "ga",
+    "cf",
+    "gq",
+    "zip",
+    "mov",
+    "rest",
+    "cfd",
+    "sbs",
+    "quest",
+    "support",
 }
 
 ENCURTADORES = {
-    "bit.ly", "tinyurl.com", "t.co", "goo.gl", "is.gd", "ow.ly", "cutt.ly", "rebrand.ly",
-    "shorturl.at", "rb.gy", "t.ly", "s.id", "buff.ly", "tiny.cc",
+    "bit.ly",
+    "tinyurl.com",
+    "t.co",
+    "goo.gl",
+    "is.gd",
+    "ow.ly",
+    "cutt.ly",
+    "rebrand.ly",
+    "shorturl.at",
+    "rb.gy",
+    "t.ly",
+    "s.id",
+    "buff.ly",
+    "tiny.cc",
 }
 
 PALAVRAS_SUSPEITAS = [
-    "login", "signin", "verify", "verification", "secure", "account", "update", "confirm",
-    "banking", "password", "wallet", "unlock", "suspend",
-    "conta", "verificar", "confirmar", "atualizar", "pagamento", "seguranca", "premio",
-    "senha", "bloqueado", "encomenda", "reembolso",
+    "login",
+    "signin",
+    "verify",
+    "verification",
+    "secure",
+    "account",
+    "update",
+    "confirm",
+    "banking",
+    "password",
+    "wallet",
+    "unlock",
+    "suspend",
+    "conta",
+    "verificar",
+    "confirmar",
+    "atualizar",
+    "pagamento",
+    "seguranca",
+    "premio",
+    "senha",
+    "bloqueado",
+    "encomenda",
+    "reembolso",
 ]
 
 # Marca -> domínios oficiais (registados). Um URL que use o nome da marca
 # fora destes domínios é suspeito.
 MARCAS = {
     "paypal": {"paypal.com", "paypal.me"},
-    "google": {"google.com", "google.pt", "goo.gl", "youtube.com", "googleusercontent.com", "googleapis.com", "gstatic.com"},
+    "google": {
+        "google.com",
+        "google.pt",
+        "goo.gl",
+        "youtube.com",
+        "googleusercontent.com",
+        "googleapis.com",
+        "gstatic.com",
+    },
     "microsoft": {"microsoft.com", "live.com", "office.com", "outlook.com", "microsoftonline.com", "sharepoint.com"},
     "outlook": {"outlook.com", "live.com", "office.com"},
     "apple": {"apple.com", "icloud.com"},
@@ -130,69 +212,119 @@ def analisar_estrutura(url: str) -> ResultadoEstrutura:
 
     # RF4 — HTTPS
     if not usa_https:
-        d.append(Detecao("SEM_HTTPS", "http://",
-                         "A ligação não é cifrada. Nunca introduza palavras-passe num site sem HTTPS."))
+        d.append(
+            Detecao(
+                "SEM_HTTPS", "http://", "A ligação não é cifrada. Nunca introduza palavras-passe num site sem HTTPS."
+            )
+        )
 
     # RF5 — IP em vez de domínio
     if usa_ip:
-        d.append(Detecao("USA_IP", host,
-                         f"O endereço usa o IP {host} em vez de um nome de domínio. "
-                         "Sites legítimos quase nunca fazem isto."))
+        d.append(
+            Detecao(
+                "USA_IP",
+                host,
+                f"O endereço usa o IP {host} em vez de um nome de domínio. Sites legítimos quase nunca fazem isto.",
+            )
+        )
 
     if not usa_ip:
         # RF5 — subdomínios
         niveis = [p for p in (subdominio or "").split(".") if p and p != "www"]
         if len(niveis) >= 3:
-            d.append(Detecao("MUITOS_SUBDOMINIOS", subdominio,
-                             f"O endereço tem {len(niveis)} níveis antes do domínio principal "
-                             f"({registado}). Isto é usado para esconder o domínio verdadeiro."))
+            d.append(
+                Detecao(
+                    "MUITOS_SUBDOMINIOS",
+                    subdominio,
+                    f"O endereço tem {len(niveis)} níveis antes do domínio principal "
+                    f"({registado}). Isto é usado para esconder o domínio verdadeiro.",
+                )
+            )
 
         # RF6 — imitação de marca
         marca = _procurar_marca(host, registado)
         if marca:
             palavra, nome = marca
-            d.append(Detecao("IMITA_MARCA", palavra,
-                             f"“{palavra}” lembra a marca “{nome}”, mas o site não pertence ao domínio "
-                             f"oficial dessa marca. O domínio verdadeiro é {registado}."))
+            d.append(
+                Detecao(
+                    "IMITA_MARCA",
+                    palavra,
+                    f"“{palavra}” lembra a marca “{nome}”, mas o site não pertence ao domínio "
+                    f"oficial dessa marca. O domínio verdadeiro é {registado}.",
+                )
+            )
 
         tld = registado.rsplit(".", 1)[-1]
         if tld in TLDS_SUSPEITOS:
-            d.append(Detecao("TLD_SUSPEITO", "." + tld,
-                             f"A extensão “.{tld}” é barata e muito usada em campanhas de phishing."))
+            d.append(
+                Detecao(
+                    "TLD_SUSPEITO", "." + tld, f"A extensão “.{tld}” é barata e muito usada em campanhas de phishing."
+                )
+            )
 
         if registado in ENCURTADORES:
-            d.append(Detecao("ENCURTADOR", registado,
-                             f"{registado} é um encurtador de links: esconde o destino verdadeiro."))
+            d.append(
+                Detecao("ENCURTADOR", registado, f"{registado} é um encurtador de links: esconde o destino verdadeiro.")
+            )
 
         if "xn--" in host:
-            d.append(Detecao("PUNYCODE", host,
-                             "O domínio usa caracteres especiais (punycode) que podem imitar letras "
-                             "normais, por exemplo um “а” cirílico no lugar de um “a”."))
+            d.append(
+                Detecao(
+                    "PUNYCODE",
+                    host,
+                    "O domínio usa caracteres especiais (punycode) que podem imitar letras "
+                    "normais, por exemplo um “а” cirílico no lugar de um “a”.",
+                )
+            )
 
         if registado.split(".")[0].count("-") >= 3:
-            d.append(Detecao("HIFENS_EXCESSIVOS", registado,
-                             "O domínio tem muitos hífens, comum em domínios criados à pressa para enganar."))
+            d.append(
+                Detecao(
+                    "HIFENS_EXCESSIVOS",
+                    registado,
+                    "O domínio tem muitos hífens, comum em domínios criados à pressa para enganar.",
+                )
+            )
 
     # RF3 / RF6 — estrutura do endereço
     if "@" in (partes.netloc or ""):
-        d.append(Detecao("ARROBA_NO_URL", "@",
-                         "O endereço contém “@”. Tudo o que está antes do “@” é ignorado pelo browser, "
-                         "o que permite disfarçar o site real."))
+        d.append(
+            Detecao(
+                "ARROBA_NO_URL",
+                "@",
+                "O endereço contém “@”. Tudo o que está antes do “@” é ignorado pelo browser, "
+                "o que permite disfarçar o site real.",
+            )
+        )
 
     if partes.port and partes.port not in (80, 443):
-        d.append(Detecao("PORTA_INVULGAR", str(partes.port),
-                         f"O endereço usa a porta {partes.port}, pouco habitual em sites públicos."))
+        d.append(
+            Detecao(
+                "PORTA_INVULGAR",
+                str(partes.port),
+                f"O endereço usa a porta {partes.port}, pouco habitual em sites públicos.",
+            )
+        )
 
     if len(url) > 75:
-        d.append(Detecao("URL_LONGO", f"{len(url)} caracteres",
-                         f"O endereço é muito longo ({len(url)} caracteres), o que dificulta perceber "
-                         "para onde leva."))
+        d.append(
+            Detecao(
+                "URL_LONGO",
+                f"{len(url)} caracteres",
+                f"O endereço é muito longo ({len(url)} caracteres), o que dificulta perceber para onde leva.",
+            )
+        )
 
     texto = unquote(f"{host}{partes.path}?{partes.query}").lower()
     encontradas = [p for p in PALAVRAS_SUSPEITAS if p in texto]
     if encontradas:
         lista = ", ".join(f"“{p}”" for p in encontradas[:4])
-        d.append(Detecao("PALAVRAS_SUSPEITAS", ", ".join(encontradas[:4]),
-                         f"Contém {lista}, palavras usadas para criar urgência ou pedir dados."))
+        d.append(
+            Detecao(
+                "PALAVRAS_SUSPEITAS",
+                ", ".join(encontradas[:4]),
+                f"Contém {lista}, palavras usadas para criar urgência ou pedir dados.",
+            )
+        )
 
     return r

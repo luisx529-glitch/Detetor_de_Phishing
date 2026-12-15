@@ -1,7 +1,6 @@
 from django.contrib import admin
 
-from .models import (Analise, ConsultaReputacao, FonteReputacao, Indicador,
-                     Redirecionamento, ResultadoIndicador)
+from .models import Analise, ConsultaReputacao, FonteReputacao, Indicador, Redirecionamento, ResultadoIndicador
 
 
 class ResultadoInline(admin.TabularInline):

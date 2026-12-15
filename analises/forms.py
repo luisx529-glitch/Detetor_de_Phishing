@@ -5,6 +5,7 @@ from django.contrib.auth.models import User
 
 class RegistoForm(UserCreationForm):
     """RF13 — criar conta."""
+
     email = forms.EmailField(label="Email", required=True)
 
     class Meta:
@@ -21,6 +22,7 @@ class RegistoForm(UserCreationForm):
 
 class LoginForm(AuthenticationForm):
     """RF13 — iniciar sessão (aceita nome de utilizador ou email)."""
+
     username = forms.CharField(label="Nome de utilizador ou email")
 
     def clean(self):

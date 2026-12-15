@@ -1,4 +1,5 @@
 """RF1 e RF2 — validação do formato do URL."""
+
 import ipaddress
 import re
 from urllib.parse import urlsplit
