@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block titulo %}Dashboard · Detetor de Phishing{% endblock %}
+{% block conteudo %}
+<div class="container-fluid px-4 py-4">
+  <h1 class="h3 fw-bold mb-1">Dashboard</h1>
+  <p class="text-secondary">Estatísticas das suas análises</p>
+
+  <div class="row g-3">
+    <div class="col-6 col-lg-3"><div class="cartao kpi"><p class="small text-secondary mb-1">Total de análises</p><b id="k-total">–</b></div></div>
+    <div class="col-6 col-lg-3"><div class="cartao kpi" style="border-left:5px solid #dc2626"><p class="small text-secondary mb-1">Risco alto</p><b id="k-ALTO">–</b> <span class="small text-secondary" id="p-ALTO"></span></div></div>
+    <div class="col-6 col-lg-3"><div class="cartao kpi" style="border-left:5px solid #d97706"><p class="small text-secondary mb-1">Risco médio</p><b id="k-MEDIO">–</b> <span class="small text-secondary" id="p-MEDIO"></span></div></div>
+    <div class="col-6 col-lg-3"><div class="cartao kpi" style="border-left:5px solid #16a34a"><p class="small text-secondary mb-1">Risco baixo</p><b id="k-BAIXO">–</b> <span class="small text-secondary" id="p-BAIXO"></span></div></div>
+  </div>
+
+  <div class="row g-3 mt-1">
+    <div class="col-lg-4"><div class="cartao h-100">
+      <h3 class="h6 fw-semibold">Distribuição por nível de risco</h3>
+      <div class="donut" id="donut"><div><b class="fs-3" id="d-total">0</b><span class="small text-secondary">análises</span></div></div>
+      <div class="d-flex justify-content-center gap-3 small"><span>🟥 Alto</span><span>🟧 Médio</span><span>🟩 Baixo</span></div>
+    </div></div>
+    <div class="col-lg-8"><div class="cartao h-100">
+      <h3 class="h6 fw-semibold">Indicadores mais detetados</h3>
+      <div id="barras"></div>
+    </div></div>
+  </div>
+
+  <div class="cartao mt-3 p-0 overflow-hidden">
+    <div class="p-3"><h3 class="h6 fw-semibold mb-0">Últimas análises</h3></div>
+    <table class="table tabela-app mb-0"><thead><tr><th class="ps-3">Data</th><th>URL</th><th>Risco</th></tr></thead><tbody id="ultimas"></tbody></table>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}{% load static %}<script src="{% static 'js/dashboard.js' %}"></script>{% endblock %}

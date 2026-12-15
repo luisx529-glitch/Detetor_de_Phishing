@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block titulo %}Criar conta · Detetor de Phishing{% endblock %}
+{% block conteudo %}
+<div class="container py-5" style="max-width:520px">
+  <div class="cartao p-4">
+    <h1 class="h4 fw-bold mb-1">Criar conta</h1>
+    <p class="small text-secondary mb-4">Grátis. A análise de URLs funciona mesmo sem conta.</p>
+    <form method="post" novalidate>{% csrf_token %}
+      {% for campo in form %}
+        <label class="form-label small fw-semibold" for="{{ campo.id_for_label }}">{{ campo.label }}</label>
+        <input class="form-control {% if campo.errors %}is-invalid{% endif %}" id="{{ campo.id_for_label }}" name="{{ campo.html_name }}"
+               type="{% if 'password' in campo.html_name %}password{% elif campo.html_name == 'email' %}email{% else %}text{% endif %}"
+               value="{% if 'password' not in campo.html_name %}{{ campo.value|default:'' }}{% endif %}">
+        {% for e in campo.errors %}<div class="invalid-feedback d-block">⚠ {{ e }}</div>{% endfor %}
+        <div class="mb-3"></div>
+      {% endfor %}
+      <p class="small text-secondary">Mínimo 8 caracteres; não pode ser só números nem uma palavra-passe comum.</p>
+      <button class="btn btn-primary w-100 py-2">Criar conta</button>
+    </form>
+    <p class="small text-secondary text-center mt-3 mb-0">Já tem conta? <a href="{% url 'login' %}">Iniciar sessão</a></p>
+  </div>
+</div>
+{% endblock %}

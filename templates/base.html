@@ -1,0 +1,50 @@
+{% load static %}<!doctype html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}Detetor de Phishing{% endblock %}</title>
+  <link href="{% static 'vendor/bootstrap/bootstrap.min.css' %}" rel="stylesheet">
+  <link href="{% static 'css/app.css' %}" rel="stylesheet">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🛡</text></svg>">
+</head>
+<body>
+<nav class="navbar navbar-expand-md navbar-app py-2">
+  <div class="container-fluid px-4">
+    <a class="navbar-brand" href="{% url 'home' %}"><span class="logo">🛡</span>Detetor de Phishing</a>
+    <button class="navbar-toggler bg-light" type="button" data-bs-toggle="collapse" data-bs-target="#menu"><span class="navbar-toggler-icon"></span></button>
+    <div class="collapse navbar-collapse" id="menu">
+      {% with n=request.resolver_match.url_name %}
+      <ul class="navbar-nav me-auto ms-3 gap-2">
+        <li class="nav-item"><a class="nav-link {% if n == 'home' or n == 'resultado' %}active{% endif %}" href="{% url 'home' %}">Analisar</a></li>
+        <li class="nav-item"><a class="nav-link {% if n == 'historico' %}active{% endif %}" href="{% url 'historico' %}">Histórico</a></li>
+        <li class="nav-item"><a class="nav-link {% if n == 'dashboard' %}active{% endif %}" href="{% url 'dashboard' %}">Dashboard</a></li>
+      </ul>
+      {% endwith %}
+      <div class="d-flex align-items-center gap-3">
+        {% if user.is_authenticated %}
+          <span class="text-light-emphasis small" style="color:#c9d3e6!important">Olá, <b class="text-white">{{ user.username }}</b></span>
+          <form method="post" action="{% url 'logout' %}" class="m-0">{% csrf_token %}
+            <button class="btn btn-outline-light btn-sm">Terminar sessão</button></form>
+        {% else %}
+          <a class="btn btn-outline-light btn-sm" href="{% url 'login' %}">Entrar</a>
+          <a class="btn btn-primary btn-sm" href="{% url 'registo' %}">Criar conta</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</nav>
+
+<main>
+  {% if messages %}<div class="container pt-3">{% for m in messages %}
+    <div class="alert alert-{% if m.tags == 'error' %}danger{% else %}{{ m.tags }}{% endif %} mb-0">{{ m }}</div>{% endfor %}</div>{% endif %}
+  {% block conteudo %}{% endblock %}
+</main>
+
+<footer class="px-4 py-3 mt-4">Projeto Integrado · TPSI · ESTGL 2026 — a análise é indicativa e não substitui o bom senso do utilizador.</footer>
+
+<script src="{% static 'vendor/bootstrap/bootstrap.bundle.min.js' %}"></script>
+<script src="{% static 'js/app.js' %}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

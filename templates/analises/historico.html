@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block titulo %}Histórico · Detetor de Phishing{% endblock %}
+{% block conteudo %}
+<div class="container-fluid px-4 py-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-end gap-2">
+    <div><h1 class="h3 fw-bold mb-1">Histórico de análises</h1><p class="text-secondary mb-0" id="contagem">A carregar…</p></div>
+    <a href="{% url 'home' %}" class="btn btn-primary">+ Nova análise</a>
+  </div>
+
+  <div class="cartao mt-3 py-3 d-flex flex-wrap gap-3 align-items-center">
+    <input id="pesquisa" class="form-control" style="max-width:420px" placeholder="🔍 Pesquisar por URL ou domínio">
+    <span class="small text-secondary">Nível de risco:</span>
+    <div class="d-flex gap-2" id="filtros">
+      <button class="etiqueta filtro e-info ativo" data-nivel="">Todos</button>
+      <button class="etiqueta filtro e-ALTO" data-nivel="ALTO">Alto</button>
+      <button class="etiqueta filtro e-MEDIO" data-nivel="MEDIO">Médio</button>
+      <button class="etiqueta filtro e-BAIXO" data-nivel="BAIXO">Baixo</button>
+    </div>
+    <div class="ms-auto d-flex align-items-center gap-2">
+      <span class="small text-secondary">Ordenar:</span>
+      <select id="ordem" class="form-select form-select-sm" style="width:auto">
+        <option value="">Mais recentes</option><option value="antigas">Mais antigas</option><option value="risco">Maior risco</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="cartao mt-3 p-0 overflow-hidden">
+    <div class="table-responsive">
+      <table class="table tabela-app mb-0">
+        <thead><tr><th class="ps-3">Data</th><th>URL</th><th>Risco</th><th>Pontuação</th><th></th></tr></thead>
+        <tbody id="linhas"></tbody>
+      </table>
+    </div>
+    <div class="d-flex justify-content-between align-items-center px-3 py-3">
+      <span class="small text-secondary" id="intervalo"></span>
+      <nav class="d-flex gap-1" id="paginas"></nav>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}{% load static %}<script src="{% static 'js/historico.js' %}"></script>{% endblock %}

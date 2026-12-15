@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block conteudo %}
+<section class="hero">
+  <span class="etiqueta" style="background:#2b4a9a;color:#cfe0ff">Gratuito · sem instalação</span>
+  <h1 class="fw-bold mt-3 mb-2" style="font-size:2.5rem">Verifique um link antes de o abrir</h1>
+  <p class="fs-5">Cole o endereço recebido por email, SMS ou redes sociais. Mostramos o nível de risco e explicamos porquê.</p>
+
+  <!-- RF1: inserção do URL -->
+  <form id="form-analise" class="caixa-url" novalidate>
+    <input id="campo-url" class="form-control" type="text" autocomplete="off"
+           placeholder="https://exemplo.com/pagina" aria-label="URL a verificar">
+    <button id="botao-analisar" class="btn btn-primary px-4 text-nowrap" type="submit">Analisar URL</button>
+  </form>
+  <div id="erro-url" class="mt-2 fw-semibold" style="color:#fecaca" role="alert" hidden></div>
+  <p class="small mt-2" style="color:#9fb0d0">Exemplo: http://banco-seguro-login.xyz/confirmar</p>
+</section>
+
+<!-- Progresso enquanto a API analisa -->
+<div class="container sobe" id="progresso" hidden>
+  <div class="cartao mx-auto" style="max-width:640px">
+    <span class="etiqueta e-info">A analisar</span>
+    <h2 class="h4 fw-bold mt-3 mb-1">A analisar o URL…</h2>
+    <p class="mono text-secondary" id="progresso-url"></p>
+    <div class="progress my-3" style="height:8px"><div id="barra" class="progress-bar" style="width:10%"></div></div>
+    <div class="passos" id="passos">
+      <div data-p="0">○ Validação do formato do URL</div>
+      <div data-p="1">○ Estrutura, HTTPS, domínio e IP</div>
+      <div data-p="2">○ Verificação de redirecionamentos</div>
+      <div data-p="3">○ Consulta das fontes de reputação</div>
+      <div data-p="4">○ Cálculo do nível de risco</div>
+    </div>
+  </div>
+</div>
+
+<div class="container sobe" id="cartoes">
+  <div class="row g-3">
+    <div class="col-md-4"><div class="cartao h-100"><div class="fs-4">🔗</div><h3 class="h6 fw-semibold mt-2">1. Estrutura do URL</h3>
+      <p class="small text-secondary mb-0">HTTPS, domínio, subdomínios, endereço IP, comprimento e palavras suspeitas.</p></div></div>
+    <div class="col-md-4"><div class="cartao h-100"><div class="fs-4">↪</div><h3 class="h6 fw-semibold mt-2">2. Redirecionamentos e reputação</h3>
+      <p class="small text-secondary mb-0">Seguimos os redirecionamentos e consultamos bases de dados de sites maliciosos.</p></div></div>
+    <div class="col-md-4"><div class="cartao h-100"><div class="fs-4">📋</div><h3 class="h6 fw-semibold mt-2">3. Resultado explicado</h3>
+      <p class="small text-secondary mb-0">Nível de risco Baixo, Médio ou Alto, com os motivos em linguagem simples.</p></div></div>
+  </div>
+  {% if not user.is_authenticated %}
+  <div class="cartao d-flex flex-wrap align-items-center gap-3 mt-3">
+    <div class="flex-grow-1"><h3 class="h6 fw-semibold mb-1">Crie uma conta para guardar o histórico</h3>
+      <p class="small text-secondary mb-0">A análise funciona sem conta. Com sessão iniciada, as análises ficam guardadas e pode consultar estatísticas.</p></div>
+    <a class="btn btn-outline-secondary" href="{% url 'registo' %}">Criar conta</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
+{% block scripts %}{% load static %}<script src="{% static 'js/home.js' %}"></script>{% endblock %}

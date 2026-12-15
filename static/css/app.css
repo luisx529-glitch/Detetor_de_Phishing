@@ -1,0 +1,42 @@
+:root{--azul-escuro:#14213d;--azul:#2563eb;--borda:#e3e8f0;--fundo:#f4f6fa;--texto:#1d2433;--cinza:#64708a;
+--alto:#dc2626;--alto-bg:#fde2e2;--alto-tx:#b91c1c;--medio:#f59e0b;--medio-bg:#fef3c7;--medio-tx:#a16207;
+--baixo:#22c55e;--baixo-bg:#dcfce7;--baixo-tx:#15803d}
+body{background:var(--fundo);color:var(--texto);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;display:flex;flex-direction:column}
+main{flex:1}
+.navbar-app{background:var(--azul-escuro)}
+.navbar-app .navbar-brand{font-weight:700;color:#fff;display:flex;align-items:center;gap:.6rem}
+.navbar-app .logo{width:32px;height:32px;border-radius:8px;background:#3b82f6;display:inline-flex;align-items:center;justify-content:center}
+.navbar-app .nav-link{color:#c9d3e6}
+.navbar-app .nav-link.active{color:#fff;font-weight:600;border-bottom:2px solid #3b82f6}
+.cartao{background:#fff;border:1px solid var(--borda);border-radius:12px;padding:1.5rem}
+.hero{background:linear-gradient(180deg,var(--azul-escuro) 0,#1e3a8a 100%);color:#fff;padding:4rem 1rem 5.5rem;text-align:center}
+.hero p{color:#c9d3e6}
+.hero .caixa-url{max-width:760px;margin:2rem auto 0;background:#fff;padding:.5rem;border-radius:12px;display:flex;gap:.75rem}
+.hero .caixa-url input{border:none;font-size:1.05rem;box-shadow:none}
+.sobe{margin-top:-3rem}
+.mono{font-family:ui-monospace,"DejaVu Sans Mono",Menlo,Consolas,monospace;font-size:.9rem;word-break:break-all}
+.etiqueta{display:inline-block;border-radius:999px;padding:.25rem .75rem;font-size:.78rem;font-weight:700;white-space:nowrap}
+.e-ALTO,.e-MALICIOSO{background:var(--alto-bg);color:var(--alto-tx)}
+.e-MEDIO{background:var(--medio-bg);color:var(--medio-tx)}
+.e-BAIXO,.e-LIMPO{background:var(--baixo-bg);color:var(--baixo-tx)}
+.e-SEM_INFO,.e-ERRO{background:#eef1f6;color:#4b5670}
+.e-info{background:#e0ecff;color:#1d4ed8}
+.medidor{width:170px;height:170px;border-radius:50%;margin:1rem auto;display:flex;align-items:center;justify-content:center}
+.medidor>div{width:136px;height:136px;border-radius:50%;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.medidor b{font-size:2.5rem;line-height:1}
+.motivo{display:flex;gap:.9rem;padding:.9rem 0;border-bottom:1px solid #eef1f6}
+.motivo:last-child{border-bottom:none}
+.motivo .etiqueta{min-width:48px;text-align:center;height:1.6rem}
+.passos div{margin-bottom:.6rem}
+.passos .atual{color:var(--azul);font-weight:600}
+.passos .pendente{color:var(--cinza)}
+.tabela-app th{font-size:.75rem;text-transform:uppercase;letter-spacing:.04em;color:var(--cinza);background:#f8fafc}
+.tabela-app td{vertical-align:middle}
+.filtro{border:none;cursor:pointer;padding:.4rem .9rem}
+.filtro.ativo{outline:2px solid var(--azul);outline-offset:1px}
+.kpi b{font-size:2rem}
+.barra{background:#eef1f6;border-radius:6px;height:14px}
+.barra>div{background:#3b82f6;height:14px;border-radius:6px}
+.donut{width:200px;height:200px;border-radius:50%;margin:1.5rem auto;display:flex;align-items:center;justify-content:center}
+.donut>div{width:120px;height:120px;border-radius:50%;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center}
+footer{background:#fff;border-top:1px solid var(--borda);color:#8a94a8;font-size:.8rem}
